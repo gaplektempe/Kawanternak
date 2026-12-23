@@ -237,4 +237,165 @@ data class CareLogEntity(
     @SerialName("location_id") @ColumnInfo(name = "location_id") val locationId: String? = null,
     @SerialName("species_code_opt") @ColumnInfo(name = "species_code_opt") val speciesCodeOpt: String? = null,
     @SerialName("event_date") @ColumnInfo(name = "event_date") val eventDate: Long = System.currentTimeMillis(),
-    @SerialName("care_
+    @SerialName("care_type") @ColumnInfo(name = "care_type") val careType: String = "CLEANING", // EM4 | DISINFECTION | WATER_CHANGE | PROBIOTIC | LIME | CLEANING | VACCINE_BATCH | OTHER
+    @SerialName("material_text") @ColumnInfo(name = "material_text") val materialText: String = "",
+    @ColumnInfo(name = "notes") val notes: String = "",
+    @SerialName("extra_json") @ColumnInfo(name = "extra_json") val extraJson: String = "{}",
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/** 11. Log bobot opsional (tidak wajib diisi). */
+@Serializable
+@Entity(
+    tableName = "weight_logs",
+    indices = [Index("unit_id"), Index("event_date")]
+)
+data class WeightLogEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @SerialName("unit_id") @ColumnInfo(name = "unit_id") val unitId: String,
+    @SerialName("event_date") @ColumnInfo(name = "event_date") val eventDate: Long = System.currentTimeMillis(),
+    @SerialName("weight_kg") @ColumnInfo(name = "weight_kg") val weightKg: Double,
+    @SerialName("qty_sample") @ColumnInfo(name = "qty_sample") val qtySample: Int = 1,
+    @ColumnInfo(name = "notes") val notes: String = "",
+    @SerialName("extra_json") @ColumnInfo(name = "extra_json") val extraJson: String = "{}",
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/** 12. Kontak pembeli, pemasok pakan, peternak bibit, dokter hewan. */
+@Serializable
+@Entity(tableName = "contacts")
+data class ContactEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @ColumnInfo(name = "name") val name: String,
+    @ColumnInfo(name = "role") val role: String = "BUYER", // BUYER | VENDOR | BREEDER | VET | OTHER
+    @ColumnInfo(name = "phone") val phone: String = "",
+    @ColumnInfo(name = "address") val address: String = "",
+    @ColumnInfo(name = "notes") val notes: String = "",
+    @SerialName("extra_json") @ColumnInfo(name = "extra_json") val extraJson: String = "{}",
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/** 13. Buku kas arus masuk/keluar (tanpa memaksa saldo awal). */
+@Serializable
+@Entity(
+    tableName = "cash_ledger",
+    indices = [Index("event_date"), Index("direction"), Index("category")]
+)
+data class CashLedgerEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @SerialName("event_date") @ColumnInfo(name = "event_date") val eventDate: Long = System.currentTimeMillis(),
+    @ColumnInfo(name = "direction") val direction: String, // IN | OUT
+    @ColumnInfo(name = "category") val category: String = "OTHER", // SALES | FEED | MEDICINE | STOCK_BUY | EQUIPMENT | UTILITY | OTHER
+    @ColumnInfo(name = "amount") val amount: Double,
+    @SerialName("species_code_opt") @ColumnInfo(name = "species_code_opt") val speciesCodeOpt: String? = null,
+    @SerialName("contact_id") @ColumnInfo(name = "contact_id") val contactId: String? = null,
+    @SerialName("ref_entity_type") @ColumnInfo(name = "ref_entity_type") val refEntityType: String? = null,
+    @SerialName("ref_entity_id") @ColumnInfo(name = "ref_entity_id") val refEntityId: String? = null,
+    @SerialName("is_paid") @ColumnInfo(name = "is_paid") val isPaid: Boolean = true,
+    @ColumnInfo(name = "notes") val notes: String = "",
+    @SerialName("extra_json") @ColumnInfo(name = "extra_json") val extraJson: String = "{}",
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/** 14. Audit log untuk fitur Undo 1-tap & jejak perubahan data. */
+@Serializable
+@Entity(
+    tableName = "audit_logs",
+    indices = [Index("batch_id"), Index("created_at")]
+)
+data class AuditLogEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @SerialName("action_type") @ColumnInfo(name = "action_type") val actionType: String, // INSERT | UPDATE | DELETE
+    @SerialName("target_table") @ColumnInfo(name = "target_table") val targetTable: String,
+    @SerialName("target_id") @ColumnInfo(name = "target_id") val targetId: String,
+    @SerialName("summary_text") @ColumnInfo(name = "summary_text") val summaryText: String = "",
+    @SerialName("before_json") @ColumnInfo(name = "before_json") val beforeJson: String? = null,
+    @SerialName("after_json") @ColumnInfo(name = "after_json") val afterJson: String? = null,
+    @SerialName("batch_id") @ColumnInfo(name = "batch_id") val batchId: String = newUuid(),
+    @SerialName("is_undone") @ColumnInfo(name = "is_undone") val isUndone: Boolean = false,
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/** 15. Lampiran foto selektif. */
+@Serializable
+@Entity(
+    tableName = "attachments",
+    indices = [Index("entity_type", "entity_id")]
+)
+data class AttachmentEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @SerialName("entity_type") @ColumnInfo(name = "entity_type") val entityType: String,
+    @SerialName("entity_id") @ColumnInfo(name = "entity_id") val entityId: String,
+    @SerialName("local_path") @ColumnInfo(name = "local_path") val localPath: String,
+    @SerialName("mime_type") @ColumnInfo(name = "mime_type") val mimeType: String = "image/jpeg",
+    @ColumnInfo(name = "caption") val caption: String = "",
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/** 16. Antrean input offline sebelum diproses AI Bridge. */
+@Serializable
+@Entity(
+    tableName = "pending_drafts",
+    indices = [Index("status"), Index("created_at")]
+)
+data class PendingDraftEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @SerialName("raw_text") @ColumnInfo(name = "raw_text") val rawText: String,
+    @SerialName("photo_path_opt") @ColumnInfo(name = "photo_path_opt") val photoPathOpt: String? = null,
+    @SerialName("source_channel") @ColumnInfo(name = "source_channel") val sourceChannel: String = "TEXT", // TEXT | VOICE | PHOTO | QR
+    @ColumnInfo(name = "status") val status: String = "PENDING_AI", // PENDING_AI | READY_TO_VALIDATE | COMMITTED | DISCARDED
+    @SerialName("parsed_cards_json_opt") @ColumnInfo(name = "parsed_cards_json_opt") val parsedCardsJsonOpt: String? = null,
+    @SerialName("error_message_opt") @ColumnInfo(name = "error_message_opt") val errorMessageOpt: String? = null,
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
+    @SerialName("updated_at") @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis()
+)
+
+/** 17. Alias istilah lokal pengguna (mis. "si item" -> KL-J01, "kolam terpal" -> Kolam 2). */
+@Serializable
+@Entity(
+    tableName = "aliases",
+    indices = [Index("alias_text")]
+)
+data class AliasEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id") val id: String = newUuid(),
+    @SerialName("alias_text") @ColumnInfo(name = "alias_text") val aliasText: String,
+    @SerialName("target_type") @ColumnInfo(name = "target_type") val targetType: String, // UNIT | LOCATION | FEED | CONTACT
+    @SerialName("target_id") @ColumnInfo(name = "target_id") val targetId: String,
+    @SerialName("species_code_opt") @ColumnInfo(name = "species_code_opt") val speciesCodeOpt: String? = null,
+    @SerialName("created_at") @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis()
+)
+
+/**
+ * 18. Tabel ekstensi key-value generik.
+ * Atribut baru/eksperimental cukup masuk ke sini (atau extra_json) sehingga tabel inti
+ * tetap beku dan tidak perlu migrasi skema untuk perubahan kecil.
+ */
+@Serializable
+@Entity(
+    tableName = "entity_attributes",
+    primaryKeys = ["entity_type", "entity_id", "attr_key"]
+)
+data class EntityAttributeEntity(
+    @SerialName("entity_type") @ColumnInfo(name = "entity_type") val entityType: String,
+    @SerialName("entity_id") @ColumnInfo(name = "entity_id") val entityId: String,
+    @SerialName("attr_key") @ColumnInfo(name = "attr_key") val attrKey: String,
+    @SerialName("attr_value") @ColumnInfo(name = "attr_value") val attrValue: String,
+    @SerialName("updated_at") @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis()
+)
+
+/** 19. Key-value pengaturan lokal non-rahasia (API key disimpan di DataStore terpisah). */
+@Serializable
+@Entity(tableName = "app_settings")
+data class AppSettingEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "key") val key: String,
+    @ColumnInfo(name = "value") val value: String,
+    @SerialName("updated_at") @ColumnInfo(name = "updated_at") val updatedAt: Long = System.currentTimeMillis()
+)
