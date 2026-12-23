@@ -45,21 +45,21 @@ object InbreedingCalculator {
             return d
         }
 
-        fun inbreedingOf(id: String, remaining: Int): Double {
-            if (remaining <= 0) return 0.0
-            val node = pedigree[id] ?: return 0.0
-            val f = node.fatherId?.takeIf { it.isNotBlank() && it != id } ?: return 0.0
-            val m = node.motherId?.takeIf { it.isNotBlank() && it != id } ?: return 0.0
-            return kinship(f, m, remaining - 1)
-        }
-
         fun kinship(a: String, b: String, remaining: Int): Double {
             if (remaining <= 0) return 0.0
             val key = if (a <= b) a to b else b to a
             memo[key]?.let { return it }
 
             val result = if (a == b) {
-                0.5 * (1.0 + inbreedingOf(a, remaining))
+                val node = pedigree[a]
+                val f = node?.fatherId?.takeIf { it.isNotBlank() && it != a }
+                val m = node?.motherId?.takeIf { it.isNotBlank() && it != a }
+                val selfInbreeding = if (f != null && m != null) {
+                    kinship(f, m, remaining - 1)
+                } else {
+                    0.0
+                }
+                0.5 * (1.0 + selfInbreeding)
             } else {
                 val nodeA = pedigree[a]
                 val nodeB = pedigree[b]
