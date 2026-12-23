@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.KawanTernak" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF059669</item>
+    </style>
+</resources>
