@@ -148,6 +148,8 @@ dependencies {
 
     // SDK Iklan HANYA masuk ke flavor publik — flavor pribadi 100% bebas SDK iklan!
     "publikImplementation"(libs.google.play.services.ads)
+    // Ekspos Guava/ListenableFuture ke compile classpath flavor publik untuk CameraX
+    "publikImplementation"("com.google.guava:guava:31.1-android")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
